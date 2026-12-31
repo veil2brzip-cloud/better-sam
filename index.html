@@ -1,30 +1,545 @@
-<!--
-#########################################################################################
-##  ██████  ███████ ████████ ████████ ███████ ██████      ███████  █████  ███    ███   ##
-##  ██   ██ ██         ██       ██    ██      ██   ██     ██      ██   ██ ████  ████   ##
-##  ██████  █████      ██       ██    █████   ██████      ███████ ███████ ██ ████ ██   ##
-##  ██   ██ ██         ██       ██    ██      ██   ██          ██ ██   ██ ██  ██  ██   ## 
-##  ██████  ███████    ██       ██    ███████ ██   ██     ███████ ██   ██ ██      ██   ## 
-##                                                                                     ##
-##  Better SAM by Discord: Anonimu'#9775 .                                             ##
-##  Includes the new features:                                                         ##
-##  - 2 New buttons;                                                                   ##
-##  - New design;                                                                      ##
-##  - Downloadable .WAV files;                                                         ##
-##  - Github open-source code.                                                         ##
-##                                                                                     ##
-##  **LEGAL DISCLAIMER: I do not own the original code , i just make a remade of it ,  ##
-##  all rights and copyright go to "Don't Ask Software (SoftVoice inc.)" and other     ##
-##  contributors [Sebastian Macke,Vidar Hoktsad,8BitPimp,discordier.].                 ##
-#########################################################################################
--->
-<!DOCTYPE html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>BetterSAM: Software Automatic Mouth</title><style>body{max-width:12cm;margin:0 auto;font-family:sans-serif}h1,h2{text-align:center}label,input{display:flex;flex-direction:column;width:100%;}label{width:30%}button{width:60%}button[id=fmm]{width:100%}button[id=fmm2]{width:100%}</style></head><body><h1>Better SAM Software Automatic Mouth</h1><h2></h2><p></p>
-    <script src="dist/samjs.js"></script>
-    <script>opts={debug:1,pitch:64,speed:72,mouth:128,throat:128},document.addEventListener("DOMContentLoaded",function(){["speed","pitch","mouth","throat"].forEach(e=>{var t=document.getElementById(e);t.onchange=function(e){opts[e.target.id]=e.target.value,document.getElementById(e.target.id+"-lbl").innerText=e.target.id.charAt(0).toUpperCase()+e.target.id.substr(1)+": "+e.target.value},t.value=opts[e]}),document.getElementById("fmm").addEventListener("click",function(e){e.preventDefault(),new SamJs(opts).download(document.getElementById("speechinput").value)}),document.getElementById("fmm2").addEventListener("click",function(e){e.preventDefault(),new SamJs(opts).speak(document.getElementById("speechinput").value)})});</script>
-    <div class="items"><hr> <div> <label for="speechinput">Text to speak:</label> <input size="60" id="speechinput" name="textfield" value="Hello , I am better SAM."> <hr> <label id="pitch-lbl" for="pitch">Pitch: </label><input type="range" id="pitch" min="0" max="255" value="0"/> <label id="speed-lbl" for="speed">Speed: </label>
-    <input type="range" id="speed" min="1" max="255" value="0"/> <label id="mouth-lbl" for="mouth">Mouth: </label><input type="range" id="mouth" min="0" max="255" value="0"/> <label id="throat-lbl" for="throat">Throat: </label><input type="range" id="throat" min="0" max="255" value="0"/> 
-    <button id="fmm2" type="submit">Preview</button> <button id="fmm" type="submit">Download</button> </div><hr></div><a href="https://github.com/Imrane03/better-sam" target="__blank" style="text-decoration: none;">GitHub Code.</a><p style="text-align: center;">-More features soon-</p></body></html>
-    <button id="voiceStart" type="button">🎤 Start Live Voice</button>
-    <button id="voiceStop" type="button" disabled>⏹ Stop Listening</button>
-    <p id="voiceStatus">Voice mode is off.</p>
 
+<!--
+################################################################################
+## BetterSAM - Voice Edition
+## Original BetterSAM interface + microphone speech recognition
+## Original SAM synthesis engine preserved.
+################################################################################
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BetterSAM: Software Automatic Mouth</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 560px;
+  margin: 30px auto;
+  padding: 0 18px;
+  font-family: Arial, sans-serif;
+  color: #222;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+h1 {
+  font-size: 27px;
+}
+
+.items {
+  margin-top: 20px;
+}
+
+label {
+  display: block;
+  margin: 13px 0 5px;
+  font-weight: bold;
+}
+
+input[type="text"],
+input:not([type]) {
+  width: 100%;
+  padding: 11px;
+  font-size: 15px;
+}
+
+input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 7px;
+  background: #333;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#voiceStart {
+  background: #16834a;
+  font-weight: bold;
+  margin-top: 18px;
+}
+
+#voiceStop {
+  background: #c0392b;
+}
+
+#voiceStatus {
+  text-align: center;
+  padding: 12px;
+  background: #f1f1f1;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.voice-note {
+  color: #666;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+a {
+  color: #2879c7;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Better SAM</h1>
+<h2>Software Automatic Mouth</h2>
+
+<script src="dist/samjs.js"></script>
+
+<div class="items">
+
+<hr>
+
+<label for="speechinput">Text to speak:</label>
+
+<input
+  type="text"
+  id="speechinput"
+  name="textfield"
+  value="Hello, I am Better SAM."
+  autocomplete="off"
+>
+
+<hr>
+
+<label id="pitch-lbl" for="pitch">Pitch: 64</label>
+<input type="range" id="pitch" min="0" max="255" value="64">
+
+<label id="speed-lbl" for="speed">Speed: 72</label>
+<input type="range" id="speed" min="1" max="255" value="72">
+
+<label id="mouth-lbl" for="mouth">Mouth: 128</label>
+<input type="range" id="mouth" min="0" max="255" value="128">
+
+<label id="throat-lbl" for="throat">Throat: 128</label>
+<input type="range" id="throat" min="0" max="255" value="128">
+
+<hr>
+
+<button id="fmm2" type="button">
+  🔊 Preview
+</button>
+
+<button id="fmm" type="button">
+  💾 Download WAV
+</button>
+
+<hr>
+
+<h2>🎤 Live Voice Mode</h2>
+
+<button id="voiceStart" type="button">
+  🎤 Start Listening
+</button>
+
+<button id="voiceStop" type="button" disabled>
+  ⏹ Stop Listening
+</button>
+
+<p id="voiceStatus" aria-live="polite">
+  Voice mode is off.
+</p>
+
+<p class="voice-note">
+  Speak naturally. Your words will be recognized and spoken
+  through the original SAM voice. SAM pauses the microphone
+  while speaking to prevent feedback.
+</p>
+
+<hr>
+
+<a
+  href="https://github.com/Imrane03/better-sam"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  GitHub Code
+</a>
+
+<p style="text-align:center">
+  BetterSAM - Voice Edition
+</p>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  // ORIGINAL SAM SETTINGS
+  const opts = {
+    debug: 1,
+    pitch: 64,
+    speed: 72,
+    mouth: 128,
+    throat: 128
+  };
+
+  // ORIGINAL SLIDERS
+  ["pitch", "speed", "mouth", "throat"].forEach(function (id) {
+
+    const slider = document.getElementById(id);
+    const label = document.getElementById(id + "-lbl");
+
+    slider.value = opts[id];
+
+    slider.addEventListener("input", function () {
+      opts[id] = Number(slider.value);
+
+      label.textContent =
+        id.charAt(0).toUpperCase() +
+        id.slice(1) +
+        ": " + slider.value;
+    });
+
+  });
+
+  // ORIGINAL PREVIEW BUTTON
+  document.getElementById("fmm2").addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const text = document.getElementById("speechinput").value;
+
+    if (text.trim()) {
+      new SamJs(opts).speak(text);
+    }
+  });
+
+  // ORIGINAL DOWNLOAD BUTTON
+  document.getElementById("fmm").addEventListener("click", function (e) {
+    e.preventDefault();
+
+    const text = document.getElementById("speechinput").value;
+
+    if (text.trim()) {
+      new SamJs(opts).download(text);
+    }
+  });
+
+
+  // ==================================================
+  // MICROPHONE / LIVE VOICE MODE
+  // ==================================================
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  const startButton = document.getElementById("voiceStart");
+  const stopButton = document.getElementById("voiceStop");
+  const status = document.getElementById("voiceStatus");
+  const input = document.getElementById("speechinput");
+
+  // Check browser support
+  if (!SpeechRecognition) {
+
+    status.textContent =
+      "Speech recognition is unavailable. Try Google Chrome or Microsoft Edge.";
+
+    startButton.disabled = true;
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let listening = false;
+  let speaking = false;
+  let processing = false;
+  let recognitionActive = false;
+
+  let speechQueue = [];
+  let recognizedText = "";
+
+  // Start microphone
+  function startRecognition() {
+
+    if (!listening || speaking || processing || recognitionActive) {
+      return;
+    }
+
+    try {
+      recognition.start();
+    } catch (error) {
+      console.log("Recognition start:", error.message);
+    }
+  }
+
+  // Stop microphone
+  function stopRecognition() {
+
+    if (recognitionActive) {
+      try {
+        recognition.stop();
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  }
+
+  recognition.onstart = function () {
+    recognitionActive = true;
+
+    if (listening && !speaking) {
+      status.textContent = "🎤 Listening to your voice...";
+    }
+  };
+
+  // Process recognized speech
+  recognition.onresult = function (event) {
+
+    let newSpeech = "";
+    let interimSpeech = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+
+      const transcript = event.results[i][0].transcript.trim();
+
+      if (event.results[i].isFinal) {
+
+        if (transcript) {
+          newSpeech += transcript + " ";
+        }
+
+      } else {
+
+        interimSpeech += transcript + " ";
+
+      }
+    }
+
+    // Display recognized words
+    if (newSpeech) {
+
+      recognizedText += newSpeech;
+
+      input.value = recognizedText.trim();
+
+      // Split completed sentences when punctuation exists.
+      // If the browser gives us a phrase without punctuation,
+      // speak that phrase as one unit instead.
+      const parts = newSpeech.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+
+      parts.forEach(function (part) {
+
+        const sentence = part.trim();
+
+        if (sentence) {
+          speechQueue.push(sentence);
+        }
+
+      });
+
+      // Pause microphone to prevent SAM hearing itself
+      stopRecognition();
+
+      // Speak the recognized words
+      processSpeechQueue();
+
+    } else if (interimSpeech) {
+
+      input.value =
+        recognizedText + interimSpeech.trim();
+
+    }
+
+  };
+
+
+  // SAM SPEECH QUEUE
+  async function processSpeechQueue() {
+
+    if (processing) return;
+
+    processing = true;
+    speaking = true;
+
+    status.textContent = "🗣️ SAM is speaking...";
+
+    try {
+
+      while (speechQueue.length > 0) {
+
+        const sentence = speechQueue.shift();
+
+        if (!sentence) continue;
+
+        try {
+
+          // Use the original BetterSAM synthesizer
+          await new SamJs(opts).speak(sentence);
+
+        } catch (error) {
+
+          console.error("SAM speech error:", error);
+
+        }
+
+      }
+
+    } finally {
+
+      speaking = false;
+      processing = false;
+
+      // Resume microphone after SAM finishes
+      if (listening) {
+
+        status.textContent = "🎤 Listening for your next sentence...";
+
+        startRecognition();
+
+      } else {
+
+        status.textContent = "Voice mode stopped.";
+
+        startButton.disabled = false;
+        stopButton.disabled = true;
+
+      }
+
+    }
+
+  }
+
+
+  // Recognition ended
+  recognition.onend = function () {
+
+    recognitionActive = false;
+
+    // Restart listening if SAM is not speaking
+    if (listening && !speaking && !processing) {
+
+      setTimeout(function () {
+        startRecognition();
+      }, 250);
+
+    }
+
+  };
+
+
+  // Handle microphone errors
+  recognition.onerror = function (event) {
+
+    console.error("Microphone error:", event.error);
+
+    if (
+      event.error === "not-allowed" ||
+      event.error === "service-not-allowed" ||
+      event.error === "audio-capture"
+    ) {
+
+      listening = false;
+
+      status.textContent =
+        "Microphone unavailable. Check your browser permissions.";
+
+      startButton.disabled = false;
+      stopButton.disabled = true;
+
+      return;
+    }
+
+    if (event.error === "network") {
+
+      status.textContent =
+        "Speech recognition network error. Check your connection.";
+
+    } else if (event.error === "no-speech") {
+
+      status.textContent = "🎤 Listening...";
+
+    }
+
+  };
+
+
+  // START LIVE VOICE
+  startButton.addEventListener("click", function () {
+
+    if (listening) return;
+
+    listening = true;
+
+    recognizedText = "";
+    speechQueue = [];
+
+    input.value = "";
+
+    startButton.disabled = true;
+    stopButton.disabled = false;
+
+    status.textContent = "🎤 Starting microphone...";
+
+    startRecognition();
+
+  });
+
+
+  // STOP LIVE VOICE
+  stopButton.addEventListener("click", function () {
+
+    listening = false;
+
+    stopRecognition();
+
+    status.textContent = "Stopping microphone...";
+
+    // Finish speaking any already queued words.
+    // Do not interrupt SAM in the middle of a sentence.
+
+    if (speechQueue.length > 0 && !processing) {
+
+      processSpeechQueue();
+
+    } else if (!processing) {
+
+      status.textContent = "Voice mode stopped.";
+
+      startButton.disabled = false;
+      stopButton.disabled = true;
+
+    }
+
+  });
+
+});
+</script>
+
+</body>
+</html>
